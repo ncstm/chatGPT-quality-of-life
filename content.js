@@ -97,7 +97,7 @@ function ensureRail() {
     display: "flex",
     flexDirection: "column",
     alignItems: "flex-end",
-    gap: "6px"
+    gap: "0px"
   });
 
   inner.appendChild(list);
@@ -105,52 +105,59 @@ function ensureRail() {
   document.body.appendChild(el);
   return el;
 }
-
 function addDot(list, article, info, index) {
   const isUser =
     info.role === "user" ||
     info.role === "tool";
 
   const color = isUser ? USER_GREEN : GPT_GRAY;
-  const width = isUser ? "18px" : "26px"; // user = shorter, GPT = longer
+  const width = isUser ? "18px" : "26px"; // visual size
 
+  // Tall hitbox: fills the rail vertically with almost no dead zones
   const item = document.createElement("div");
   Object.assign(item.style, {
     width: "28px",
+    height: "16px",          // clickable height per turn
     display: "flex",
     justifyContent: "flex-end",
-    alignItems: "center"
+    alignItems: "center",
+    cursor: "pointer",
+    boxSizing: "border-box"
   });
 
+  // Slim visual line in the middle of the hitbox
   const dot = document.createElement("div");
   Object.assign(dot.style, {
-    height: "3px",
+    height: "3px",           // stays slim
     width,
     borderRadius: "999px",
     background: color,
-    cursor: "pointer",
+    pointerEvents: "none",   // all events handled by item
     transition: "transform 80ms ease, box-shadow 80ms ease"
   });
 
-  dot.addEventListener("mouseenter", () => {
+  // Hover / click on the big hitbox
+  item.addEventListener("mouseenter", () => {
     dot.style.transform = "scaleX(1.08)";
     dot.style.boxShadow = "0 0 4px rgba(0,0,0,0.35)";
   });
-  dot.addEventListener("mouseleave", () => {
+  item.addEventListener("mouseleave", () => {
     dot.style.transform = "scaleX(1)";
     dot.style.boxShadow = "none";
   });
 
-  dot.addEventListener("click", () => {
+  item.addEventListener("click", () => {
     article.scrollIntoView({ behavior: "smooth", block: "center" });
   });
 
   const labelRole = isUser ? "Me" : "GPT";
-  dot.title = `${index + 1}. [${labelRole}] ${info.snippet}`;
+  const tooltip = `${index + 1}. [${labelRole}] ${info.snippet}`;
+  item.title = tooltip;
 
   item.appendChild(dot);
   list.appendChild(item);
 }
+
 
 function addEllipsis(list, totalCount) {
   const item = document.createElement("div");
