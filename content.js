@@ -145,9 +145,14 @@ function addDot(list, article, info, index) {
     dot.style.transform = "scaleX(1)";
     dot.style.boxShadow = "none";
   });
-
   item.addEventListener("click", () => {
-    article.scrollIntoView({ behavior: "smooth", block: "center" });
+    requestAnimationFrame(() => {
+      article.scrollIntoView({
+        behavior: "smooth",
+        block: "start",   // go to top of the turn
+        inline: "nearest"
+      });
+    });
   });
 
   const labelRole = isUser ? "Me" : "GPT";
